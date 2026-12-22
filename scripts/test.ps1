@@ -19,12 +19,16 @@ $port=$listener.LocalEndpoint.Port
 $prefix='HKEY_CURRENT_USER\SOFTWARE\Microsoft\Speech\Voices\Tokens\SapiBridge-'
 function Start-Render($id,$name,$text='Hello',$extra='') {
     $file="$dir\$name.wav"
-    $p=Start-Process "$bin\host.exe" -ArgumentList """$prefix$id"" ""$file"" ""$text"" $extra" -WindowStyle Hidden -PassThru
+    $p=Start-Process "$bin\host.exe" -ArgumentList """$prefix$id"" ""$file"" ""$text"" $extra" -WindowStyle Hidden -RedirectStandardOutput "$file.log" -PassThru
+    $p | Add-Member NoteProperty RenderFile $file
     return $p
 }
 function Confirm-Exit($p,$fail=$false) {
-    if (!$p.WaitForExit(4000)) { $p.Kill(); throw 'Host hung' }
-    if (($p.ExitCode -ne 0) -ne $fail) { throw "Unexpected host exit $($p.ExitCode)" }
+    if (!$p.WaitForExit(4000)) { $p.Kill(); throw "Host hung rendering $($p.RenderFile)" }
+    if (($p.ExitCode -ne 0) -ne $fail) {
+        $detail=Get-Content -Raw -LiteralPath "$($p.RenderFile).log"
+        throw "Unexpected host exit $($p.ExitCode) rendering $($p.RenderFile). $detail"
+    }
 }
 function Send-Response($kind) {
     if (!$listener.Server.Poll(4000000,[Net.Sockets.SelectMode]::SelectRead)) { throw "No request for $kind" }
