@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "x64-debug",
+      "architecture": "x64",
+      "generator": "Visual Studio 16 2019",
+      "binaryDir": "${sourceDir}/build/x64-debug"
+    },
+    {
+      "name": "x64-release",
+      "architecture": "x64",
+      "generator": "Visual Studio 16 2019",
+      "binaryDir": "${sourceDir}/build/x64-release"
+    },
+    {
+      "name": "x86-debug",
+      "architecture": "Win32",
+      "generator": "Visual Studio 16 2019",
+      "binaryDir": "${sourceDir}/build/x86-debug"
+    },
+    {
+      "name": "x86-release",
+      "architecture": "Win32",
+      "generator": "Visual Studio 16 2019",
+      "binaryDir": "${sourceDir}/build/x86-release"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "x64-debug",
+      "configuration": "Debug",
+      "configurePreset": "x64-debug"
+    },
+    {
+      "name": "x64-release",
+      "configuration": "Release",
+      "configurePreset": "x64-release"
+    },
+    {
+      "name": "x86-debug",
+      "configuration": "Debug",
+      "configurePreset": "x86-debug"
+    },
+    {
+      "name": "x86-release",
+      "configuration": "Release",
+      "configurePreset": "x86-release"
+    }
+  ]
+}

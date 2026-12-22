@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaults": {
+    "timeout_ms": 60000,
+    "connect_timeout_ms": 3000
+  },
+  "voices": [
+    {
+      "id": "local-qwen3-ryan",
+      "name": "Qwen3 Ryan",
+      "language": "en-US",
+      "gender": "Male",
+      "model": "qwen3-tts-0.6b",
+      "voice": "ryan",
+      "audio": {
+        "format": "pcm",
+        "sample_rate": 24000,
+        "channels": 1,
+        "bits_per_sample": 16
+      },
+      "parameters": {
+        "language": "en",
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 20,
+        "code_predictor_temperature": 0.6,
+        "code_predictor_top_k": 20
+      },
+      "backend": "managed"
+    },
+    {
+      "id": "local-qwen3-serena-de",
+      "name": "Qwen3 Serena German",
+      "language": "de-DE",
+      "gender": "Female",
+      "model": "qwen3-tts-0.6b",
+      "voice": "serena",
+      "audio": {
+        "format": "pcm",
+        "sample_rate": 24000
+      },
+      "parameters": {
+        "language": "de",
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 20,
+        "code_predictor_temperature": 0.6,
+        "code_predictor_top_k": 20
+      },
+      "backend": "managed"
+    }
+  ]
+}

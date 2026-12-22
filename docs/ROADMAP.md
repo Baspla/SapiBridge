@@ -1,0 +1,21 @@
+# SapiBridge Desktop roadmap
+
+A clean Windows 10/11 x64 computer should be able to install SapiBridge, preview a voice and select it from a SAPI5 application. Users should never have to install speech.cpp, configure a server or edit JSON. Keep the smaller external HTTP engine available separately.
+
+## Delivery order
+
+Current status: the private runtime, shared worker, idle shutdown and offline MSI have passed local integration tests. MSI installation, speech and removal were exercised on the development PC. SapiBridge Cleanup supports manual review of missing COM registrations. Version 0.2 adds a native Manager, model and variant selection, download, cancellation and Windows voice creation. The installer includes the runtime. Users select models after installation. Clean-VM qualification, preview, voice editing, updates and broader lifecycle controls remain open.
+
+7. **Private runtime.** Pin the speech.cpp Windows build and model by SHA-256. Keep both SAPI architectures, one x64 host and a private runtime in the MSI. Offer preloaded model packs separately. Use worker protocol 4 over pipes. No managed TCP listener, port discovery or service.
+8. **Process lifetime.** Load on first speech, share inference across applications, serialize work with cancellable waits, close the worker on idle or host exit. Test concurrency, crash recovery, offline use, cleanup and HTTP compatibility. Profile cold start and memory on CPU-only and GPU machines. Add memory-saving, balanced and preload profiles.
+9. **Registration.** Move privileged registration into a narrow native helper. Keep stable IDs, undo owned changes, test both registry views and elevate only for machine changes. Separate protected install files from per-user settings.
+10. **SapiBridge Manager.** Native accessible voice list, add/edit/duplicate, preview via SAPI, restore defaults and advanced controls generated from worker metadata or /v1/models. Support managed, external speech.cpp and generic HTTP profiles. Keep UI frameworks out of the adapter.
+11. **Models.** Curated catalog with license, disk requirements, speaker/language discovery, progress, resume, import and checksum verification. Never silently fetch a model on a speech request.
+12. **Installer.** Signed installer, repair, upgrade and removal with optional retention of models. Keep local speech independent of network access after model selection. Test on a clean Windows VM without developer tools. Review redistribution licenses before publishing.
+13. **Updates.** Independently version the app, runtime and model packs. Validate signed manifests, stage upgrades, preserve IDs and allow rollback. No forced updates or telemetry.
+14. **Efficiency.** Compare worker overhead with hosting the C API out of process. Keep a single model allocation and measure app impact before switching.
+15. **Polish.** Presets, pronunciation dictionaries, sanitized diagnostics, optional tray controls and voice sharing without credentials.
+
+## Constraints
+
+Keep GPU libraries and model weights outside SAPI client processes. A synchronous Speak call still waits for synthesis. Avoid background work during enumeration and avoid an always-running manager. Existing HTTP users must retain explicit control over their endpoints. Keep managed assets relative to the installed binaries. Do not resolve executable paths from JSON, PATH or the calling application's directory.

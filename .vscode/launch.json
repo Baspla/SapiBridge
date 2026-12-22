@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SapiBridge Test (install first)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/x64-debug/Debug/host.exe",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build x64 Debug"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "defaults": {
+    "timeout_ms": 60000,
+    "connect_timeout_ms": 3000
+  },
+  "voices": [
+    {
+      "id": "qwen3-ryan",
+      "name": "Qwen3 Ryan",
+      "language": "en-US",
+      "gender": "Male",
+      "endpoint": "http://127.0.0.1:8080/v1/audio/speech",
+      "model": "Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "voice": "ryan",
+      "audio": {
+        "format": "pcm",
+        "sample_rate": 24000,
+        "channels": 1,
+        "bits_per_sample": 16
+      },
+      "parameters": {
+        "language": "en",
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 20,
+        "code_predictor_temperature": 0.6,
+        "code_predictor_top_k": 20
+      }
+    },
+    {
+      "id": "qwen3-serena-de",
+      "name": "Qwen3 Serena German",
+      "language": "de-DE",
+      "gender": "Female",
+      "endpoint": "http://127.0.0.1:8080/v1/audio/speech",
+      "model": "Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "voice": "serena",
+      "audio": {
+        "format": "wav",
+        "sample_rate": 24000
+      },
+      "parameters": {
+        "language": "de",
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 20,
+        "code_predictor_temperature": 0.6,
+        "code_predictor_top_k": 20
+      }
+    }
+  ]
+}

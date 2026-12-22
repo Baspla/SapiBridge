@@ -1,0 +1,33 @@
+Bundled local inference runtime
+
+speech.cpp 0.20.0 (Windows x64 Vulkan) and ggml
+https://github.com/nyosegawa/speech.cpp/releases/tag/v0.20.0
+See licenses/speech-license.txt and licenses/ggml-license.txt.
+
+Optional developer fixture only (not in the MSI): Qwen3-TTS-12Hz-0.6B-CustomVoice, Q8_0 GGUF by sakasegawa
+https://huggingface.co/sakasegawa/Qwen3-TTS-12Hz-0.6B-CustomVoice-GGUF
+Based on https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice
+Apache License 2.0. See licenses/apache.txt.
+
+SAPI adapter and local host
+
+JSON for Modern C++ 3.11.3
+Copyright (c) 2013-2023 Niels Lohmann <https://nlohmann.me>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

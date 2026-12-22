@@ -1,0 +1,6 @@
+/build/
+/SapiBridge-Setup-x64.msi
+/config/voices.json
+/.vs/
+*.user
+CMakeUserPresets.json

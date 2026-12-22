@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="SapiBridge" Manufacturer="SapiBridge" Language="1033"
+           Version="0.2.0" UpgradeCode="{BDC63F06-FC42-463E-8404-F18C6F322B1F}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SapiBridge is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none" MaximumUncompressedMediaSize="1600"/>
+    <Property Id="ARPCOMMENTS" Value="Choose local speech.cpp models and add their voices to Windows SAPI5."/>
+    <Condition Message="This package requires 64-bit Windows 10 or later.">Installed OR (VersionNT64 AND WindowsBuild &gt;= 9600)</Condition>
+    <Condition Message="Remove the previous manual SapiBridge machine registration before installing.">
+      Installed OR WIX_UPGRADE_DETECTED OR NOT (MANUAL32 OR MANUAL64)
+    </Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="AppDir" Name="SapiBridge">
+          <Directory Id="Dir_x64" Name="x64"/>
+          <Directory Id="Dir_x86" Name="x86"/>
+          <Directory Id="Dir_runtime" Name="runtime"/>
+          <Directory Id="Dir_licenses" Name="licenses"/>
+        </Directory>
+      </Directory>
+    </Directory>
+    <?include assets.wxi?>
+    <CustomAction Id="RemoveManagedProfiles" FileKey="File_SapiBridge_Manager_exe"
+                  ExeCommand="--uninstall" Execute="deferred" Impersonate="no" Return="check"/>
+    <InstallExecuteSequence>
+      <Custom Action="RemoveManagedProfiles" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+    <Feature Id="Offline" Title="SapiBridge" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="Assets"/>
+    </Feature>
+    <UIRef Id="WixUI_Minimal"/>
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.Notice)"/>
+  </Product>
+</Wix>
