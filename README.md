@@ -39,6 +39,15 @@ Use Windows 10 or 11 x64. Extract the Windows archive to a permanent directory o
 
 In Visual Studio Installer select Build Tools 2019 (16.11) or 2022, **Desktop development with C++**, the x86/x64 MSVC toolset, a Windows 10 or 11 SDK and C++ CMake tools for Windows. No IDE is needed. The first configure downloads the single nlohmann/json 3.11.3 header over HTTPS and checks its SHA-256. Release builds statically link the C++ runtime.
 
+Use a regular, non-elevated PowerShell 7 session (`pwsh`) to match the Windows workflow. On a fresh machine, install PowerShell 7 separately if only Windows PowerShell is available. If local scripts are blocked, run `Set-ExecutionPolicy -Scope Process RemoteSigned` in that session. Run these commands from the repository root with no existing per-user SapiBridge registration.
+
+```powershell
+./scripts/build.ps1 x64-debug
+./scripts/test.ps1 x64 Debug
+```
+
+For both release builds and the developer archive, run the following commands.
+
 ```powershell
 ./scripts/build.ps1 x64-release
 ./scripts/build.ps1 x86-release
@@ -137,7 +146,11 @@ Timeouts and log level can also be set under defaults. Other fields belong to in
 
 ## Tests and limits
 
-Run `./scripts/test.ps1 x64 Debug` after building that configuration, using a clean user profile without SapiBridge registrations. Repeat with x86 or Release as needed. Tests use temporary HKCU entries, a loopback TCP mock, the native host, COM lifetime checks and SAPI file output. The invalid configuration rejection is intentional. The optional elevated `tests/machine.ps1` checks x64 enumeration using a Debug build and temporarily writes HKLM. Run it only on a clean test machine with administrator approval.
+Run `./scripts/test.ps1 x64 Debug` after building that configuration, using a clean user profile without SapiBridge registrations. Repeat with x86 or Release as needed. Tests use temporary HKCU entries, a loopback TCP mock, the native host, COM lifetime checks and SAPI file output. The invalid configuration rejection is intentional. If a render fails, check the reported SAPI call and HRESULT in the test output or the corresponding `build/mock-<arch>/*.wav.log` file.
+
+The Windows workflow passes `-HostedRunner` on disposable GitHub-hosted runners. Elevated SAPI calls there returned access denied (`0x80070005`) with per-user registration. The workflow temporarily registers the test engine and tokens under HKLM and removes them in the cleanup step. Keep the default per-user scope for local tests.
+
+The optional elevated `tests/machine.ps1` checks x64 enumeration using a Debug build and temporarily writes HKLM. Run it only on a clean test machine with administrator approval.
 
 - When the voice is missing, check scope, process bitness and the registered file paths. A 32-bit process needs the x86 DLL.
 - For silence, inspect the server log and enable debug logging under a native debugger. Confirm the endpoint returns binary PCM or a finite RIFF PCM WAV. JSON errors, unsupported media and mismatched WAV formats fail synthesis. Raw audio carries no sample-rate metadata.

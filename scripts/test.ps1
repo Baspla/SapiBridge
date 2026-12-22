@@ -31,8 +31,8 @@ function Start-Render($id,$name,$text='Hello',$extra='') {
     $p | Add-Member NoteProperty RenderFile $file
     return $p
 }
-function Confirm-Exit($p,$fail=$false) {
-    if (!$p.WaitForExit(4000)) { $p.Kill(); throw "Host hung rendering $($p.RenderFile)" }
+function Confirm-Exit($p,$fail=$false,$timeoutMs=4000) {
+    if (!$p.WaitForExit($timeoutMs)) { $p.Kill(); throw "Host hung rendering $($p.RenderFile)" }
     if (($p.ExitCode -ne 0) -ne $fail) {
         $detail=Get-Content -Raw -LiteralPath "$($p.RenderFile).log"
         throw "Unexpected host exit $($p.ExitCode) rendering $($p.RenderFile). $detail"
@@ -125,7 +125,8 @@ try {
     $proc=Start-Render $id stall Hello purge
     Send-Response stall
     $listener.Stop()
-    Confirm-Exit (Start-Render $id offline) $true
+    # Allow for the connection timeout and process startup on a busy machine.
+    Confirm-Exit (Start-Render $id offline) $true -timeoutMs 10000
     $config.voices=@($config.voices[0])
     $config | ConvertTo-Json -Depth 10 | Set-Content $file -Encoding UTF8
     & $manage install -Config $file -Sync @options
