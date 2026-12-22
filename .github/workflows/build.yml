@@ -13,7 +13,7 @@ jobs:
           foreach ($arch in 'x64','x86') {
             foreach ($mode in 'Debug','Release') {
               ./scripts/build.ps1 "$arch-$($mode.ToLowerInvariant())"
-              ./scripts/test.ps1 $arch $mode
+              ./scripts/test.ps1 $arch $mode -HostedRunner
               $global:LASTEXITCODE = 0
             }
           }

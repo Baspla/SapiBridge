@@ -1,12 +1,20 @@
-param([ValidateSet('x64','x86')]$Arch='x64',[ValidateSet('Debug','Release')]$Mode='Debug')
+param([ValidateSet('x64','x86')]$Arch='x64',[ValidateSet('Debug','Release')]$Mode='Debug',[switch]$HostedRunner)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $bin="$root\build\$Arch-$Mode\$Mode"
 $manage="$PSScriptRoot\voices.ps1"
-$options=@{Arch=$Arch;Mode=$Mode}
-if (& $manage list @options) { throw 'Use a clean per-user SapiBridge installation for tests.' }
-if (Test-Path 'HKCU:\Software\Classes\CLSID\{B763DB86-45EA-47AC-9144-3791FA21AC60}') { throw 'Existing SapiBridge class' }
-if (Test-Path 'HKCU:\Software\Microsoft\Speech\Voices\Tokens\SapiBridge-*') { throw 'Existing SapiBridge tokens' }
+$scope='User'
+$hive='HKEY_CURRENT_USER'
+if ($HostedRunner) {
+    # Elevated hosted runners cannot reliably activate per-user SAPI engines.
+    if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires a disposable GitHub-hosted runner' }
+    $scope='Machine'
+    $hive='HKEY_LOCAL_MACHINE'
+}
+$options=@{Arch=$Arch;Mode=$Mode;Scope=$scope}
+if (& $manage list @options) { throw 'Use a clean SapiBridge installation for tests.' }
+if (Test-Path "Registry::$hive\Software\Classes\CLSID\{B763DB86-45EA-47AC-9144-3791FA21AC60}") { throw 'Existing SapiBridge class' }
+if (Test-Path "Registry::$hive\Software\Microsoft\Speech\Voices\Tokens\SapiBridge-*") { throw 'Existing SapiBridge tokens' }
 & "$bin\check_transfer.exe"
 if ($LASTEXITCODE) { throw 'Large PCM frame transfer failed' }
 & "$bin\verify.exe"
@@ -16,7 +24,7 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
 $listener.Start()
 $port=$listener.LocalEndpoint.Port
-$prefix='HKEY_CURRENT_USER\SOFTWARE\Microsoft\Speech\Voices\Tokens\SapiBridge-'
+$prefix="$hive\SOFTWARE\Microsoft\Speech\Voices\Tokens\SapiBridge-"
 function Start-Render($id,$name,$text='Hello',$extra='') {
     $file="$dir\$name.wav"
     $p=Start-Process "$bin\host.exe" -ArgumentList """$prefix$id"" ""$file"" ""$text"" $extra" -WindowStyle Hidden -RedirectStandardOutput "$file.log" -PassThru
