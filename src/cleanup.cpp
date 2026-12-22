@@ -251,6 +251,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int show) {
     InitCommonControlsEx(&init);
     WNDCLASSW cls{};
     cls.hInstance=instance;
+    cls.hIcon=LoadIconW(instance,MAKEINTRESOURCEW(101));
     cls.lpszClassName=L"SapiBridgeCleanup";
     cls.lpfnWndProc=windowProc;
     cls.hCursor=LoadCursorW(nullptr,IDC_ARROW);

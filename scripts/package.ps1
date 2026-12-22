@@ -38,6 +38,7 @@ if ($Runtime -or $Offline) {
     }
     Copy-Item "$root\build\x64-release\Release\SapiBridge.Host.exe" $stage
     Copy-Item "$root\build\x64-release\Release\SapiBridge Manager.exe" $stage
+    Copy-Item "$root\build\x64-release\Release\SapiBridge Cleanup.exe" $stage
     Copy-Item "$root\licenses" $stage -Recurse
     '{"idle_seconds":300}' | Set-Content "$stage\runtime.json" -Encoding ASCII
 }

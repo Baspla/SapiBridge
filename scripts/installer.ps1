@@ -10,7 +10,7 @@ if (!(Test-Path $zip)) {
 if ((Get-FileHash $zip).Hash -ne '6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31') { throw 'Unexpected WiX compiler checksum' }
 Expand-Archive $zip $wix -Force
 $stage=& "$PSScriptRoot\package.ps1" -Runtime -StageOnly
-$files=@('SapiBridge.Host.exe','runtime.json','THIRD_PARTY.txt','SapiBridge Manager.exe',
+$files=@('SapiBridge.Host.exe','runtime.json','THIRD_PARTY.txt','SapiBridge Manager.exe','SapiBridge Cleanup.exe',
     'x64\SapiBridge.dll','x86\SapiBridge.dll')
 foreach ($dir in 'licenses','runtime') {
     foreach ($item in Get-ChildItem "$stage\$dir" -File) {
@@ -34,7 +34,7 @@ foreach ($file in $files) {
     $dir=if ($folder) {"Dir_$folder"} else {'AppDir'}
     $id='File_'+($file -replace '[^a-zA-Z0-9_]','_')
     $source=[Security.SecurityElement]::Escape("$stage\$file")
-    $shortcut=if ($file -eq 'SapiBridge Manager.exe') { '<Shortcut Id="ManagerMenu" Directory="ProgramMenuFolder" Name="SapiBridge Manager" Advertise="yes" WorkingDirectory="AppDir"/>' } else {''}
+    $shortcut=if ($file -eq 'SapiBridge Manager.exe') { '<Shortcut Id="ManagerMenu" Directory="ProgramMenuFolder" Name="SapiBridge Manager" Icon="Bridge.ico" Advertise="yes" WorkingDirectory="AppDir"/>' } else {''}
     $xml+=@"
 <Component Directory="$dir" Id="$id" Guid="*" Win64="yes">
   <File Id="$id" Source="$source" KeyPath="yes">$shortcut</File>
@@ -59,8 +59,8 @@ foreach ($bits in 32,64) {
 }
 $xml+='</ComponentGroup></Include>'
 $xml | Set-Content "$stage\assets.wxi" -Encoding UTF8
-& "$wix\candle.exe" -nologo -arch x64 "-I$stage" "-dNotice=$root\installer\Notice.rtf" -out "$stage\Setup.wixobj" "$root\installer\Setup.wxs"
+& "$wix\candle.exe" -nologo -arch x64 "-I$stage" "-dBrand=$root\src\bridge.ico" "-dNotice=$root\installer\Notice.rtf" -out "$stage\Setup.wixobj" "$root\installer\Setup.wxs"
 if ($LASTEXITCODE) { throw 'WiX compilation failed' }
-& "$wix\light.exe" -nologo -ext WixUIExtension -out "$build\SapiBridge-Setup-x64.msi" "$stage\Setup.wixobj"
+& "$wix\light.exe" -nologo -ext WixUIExtension -ext WixUtilExtension -out "$build\SapiBridge-Setup-x64.msi" "$stage\Setup.wixobj"
 if ($LASTEXITCODE) { throw 'MSI linking failed' }
 Copy-Item -LiteralPath "$build\SapiBridge-Setup-x64.msi" -Destination $root -Force

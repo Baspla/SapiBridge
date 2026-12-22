@@ -33,7 +33,8 @@ function Start-Render($id,$name,$text='Hello',$extra='') {
 }
 function Confirm-Exit($p,$fail=$false,$timeoutMs=4000) {
     if (!$p.WaitForExit($timeoutMs)) { $p.Kill(); throw "Host hung rendering $($p.RenderFile)" }
-    if (($p.ExitCode -ne 0) -ne $fail) {
+    $expected=if ($fail) { 1 } else { 0 }
+    if ($p.ExitCode -ne $expected) {
         $detail=Get-Content -Raw -LiteralPath "$($p.RenderFile).log"
         throw "Unexpected host exit $($p.ExitCode) rendering $($p.RenderFile). $detail"
     }

@@ -11,9 +11,12 @@ struct Variant {
     Str name,type,key;
     uint64_t size;
     fs::path cache;
+    Str recommended,source;
+    bool defaultType=false,voiceFiles=false;
     std::vector<Str> languages;
 };
 struct Catalog {
+    HANDLE stopEvent=nullptr;
     std::atomic<bool> cancel{false};
     mutable std::atomic<int> progress{0};
     fs::path root=binaryDir();
@@ -21,7 +24,7 @@ struct Catalog {
     std::vector<Variant> entries;
 
     // No shell and no PATH lookup. The private runtime pins downloads by SHA-256.
-    std::string run(const Str& args,bool download=false) const {
+    std::string run(const Str& args,bool download=false,const std::atomic<bool>* stop=nullptr) const {
         auto exe=root/L"runtime"/L"speech.exe";
         auto cmd=L"\""+exe.wstring()+L"\" "+args;
         SECURITY_ATTRIBUTES sa{sizeof sa,nullptr,TRUE};
@@ -47,7 +50,7 @@ struct Catalog {
         for (;;) {
             DWORD available=0,n=0;
             if (!PeekNamedPipe(reader,nullptr,0,nullptr,&available,nullptr)) break;
-            if ((download && cancel) || GetTickCount64()-start>(download?14400000ULL:15000ULL) ||
+            if ((stop && *stop) || (download && (cancel || (stopEvent && WaitForSingleObject(stopEvent,0)==WAIT_OBJECT_0))) || GetTickCount64()-start>(download?14400000ULL:stop?240000ULL:args==L"devices --json"?45000ULL:15000ULL) ||
                 output.size()>8*1024*1024) {
                 TerminateProcess(process,1);
                 throw HRESULT_FROM_WIN32(ERROR_TIMEOUT);
@@ -80,6 +83,10 @@ struct Catalog {
                 Variant v{};
                 v.name=wide(m.at("name").get<std::string>());
                 v.type=wide(f.at("type").get<std::string>());
+                v.defaultType=m.at("type")==f.at("type");
+                v.voiceFiles=m.value("voice_files",false);
+                v.source=wide(m.value("repository",""));
+                for(auto& lang:m.at("start")) v.recommended+=wide(lang.get<std::string>())+L" ";
                 v.key=v.name+L"-"+v.type;
                 require(Config::validModel(utf8(v.key)));
                 v.size=f.at("size").get<uint64_t>();
