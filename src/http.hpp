@@ -7,7 +7,11 @@ struct Internet {
     HINTERNET h=nullptr;
     Internet()=default;
     Internet(const Internet&)=delete;
-    ~Internet() { if (h) WinHttpCloseHandle(h); }
+    ~Internet() { close(); }
+    void close() {
+        if (h) WinHttpCloseHandle(h);
+        h=nullptr;
+    }
     void set(HINTERNET value) {
         win(value!=nullptr);
         h=value;
@@ -54,8 +58,7 @@ struct Request {
     }
     ~Request() {
         if (bound) {
-            WinHttpCloseHandle(request.h);
-            request.h=nullptr;
+            request.close();
             WaitForSingleObject(closed,INFINITE);
         }
         if (ready) CloseHandle(ready);
@@ -75,13 +78,29 @@ struct Request {
 };
 
 struct Client {
+    Handle callbacksDone;
     Internet session,connection;
+
+    ~Client() {
+        if (callbacksDone.value) {
+            connection.close();
+            session.close();
+            // HANDLE_CLOSING releases request storage. Wait for callback code to
+            // return before COM can unload the engine DLL.
+            WaitForSingleObject(callbacksDone,INFINITE);
+        }
+    }
+
     void speak(const Config& cfg,const std::wstring& text,Output& out) {
         auto start=GetTickCount64();
         auto deadline=start+cfg.timeout;
         if (!session.h) {
             session.set(WinHttpOpen(L"SapiBridge/1",WINHTTP_ACCESS_TYPE_NO_PROXY,
                 nullptr,nullptr,WINHTTP_FLAG_ASYNC));
+            Handle done(CreateEventW(nullptr,TRUE,FALSE,nullptr));
+            win(WinHttpSetOption(session.h,WINHTTP_OPTION_UNLOAD_NOTIFY_EVENT,
+                &done.value,sizeof done.value)!=0);
+            std::swap(callbacksDone.value,done.value);
             win(WinHttpSetTimeouts(session.h,cfg.connect,cfg.connect,cfg.timeout,cfg.timeout)!=0);
             connection.set(WinHttpConnect(session.h,cfg.server.c_str(),cfg.port,0));
         }
