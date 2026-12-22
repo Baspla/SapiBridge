@@ -1,7 +1,7 @@
 param([string]$OutputPath)
 $ErrorActionPreference='Stop'
 $s=New-Object -ComObject SAPI.SpVoice
-$voices=@($s.GetVoices() | Where-Object { $_.Id -like '*\SapiBridge-sbm-*' })
+$voices=@($s.GetVoices() | Where-Object { $_.Id -like '*\SapiBridge-sbm-*' -and $_.Id -notlike "*\SapiBridge-$env:SAPIBRIDGE_TEST_EXCLUDE" })
 if ($voices.Count -ne 2) { throw "Expected two installed voices, got $($voices.Count)" }
 foreach ($v in $voices) {
     $s.Voice=$v

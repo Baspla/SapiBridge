@@ -72,7 +72,9 @@ struct Config {
             rate=number(audio,"sample_rate",24000,8000,192000);
             number(audio,"channels",1,1,1);
             number(audio,"bits_per_sample",16,16,16);
-            timeout=number(v,"timeout_ms",number(defaults,"timeout_ms",60000,1,600000),1,600000);
+            // Local inference on a cold CPU or shared GPU can exceed one minute.
+            const int limit=v.value("backend","http")=="managed"?600000:60000;
+            timeout=number(v,"timeout_ms",number(defaults,"timeout_ms",limit,1,600000),1,600000);
             connect=number(v,"connect_timeout_ms",number(defaults,"connect_timeout_ms",3000,1,600000),1,600000);
             auto level=v.value("log_level",defaults.value("log_level","off"));
             require(level=="off" || level=="error" || level=="debug");

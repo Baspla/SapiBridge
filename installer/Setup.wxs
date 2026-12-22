@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="SapiBridge" Manufacturer="SapiBridge" Language="1033"
-           Version="0.2.0" UpgradeCode="{BDC63F06-FC42-463E-8404-F18C6F322B1F}">
+           Version="0.3.0" UpgradeCode="{BDC63F06-FC42-463E-8404-F18C6F322B1F}">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <Icon Id="Bridge.ico" SourceFile="$(var.Brand)"/>
+    <Property Id="ARPPRODUCTICON" Value="Bridge.ico"/>
     <MajorUpgrade DowngradeErrorMessage="A newer version of SapiBridge is installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="none" MaximumUncompressedMediaSize="1600"/>
     <Property Id="ARPCOMMENTS" Value="Choose local speech.cpp models and add their voices to Windows SAPI5."/>
@@ -31,6 +33,13 @@
       <ComponentGroupRef Id="Assets"/>
     </Feature>
     <UIRef Id="WixUI_Minimal"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open SapiBridge Manager"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1"/>
+    <Property Id="WixShellExecTarget" Value="[#File_SapiBridge_Manager_exe]"/>
+    <CustomAction Id="LaunchManager" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="ignore"/>
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchManager" Order="1">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed AND NOT REMOVE</Publish>
+    </UI>
     <WixVariable Id="WixUILicenseRtf" Value="$(var.Notice)"/>
   </Product>
 </Wix>

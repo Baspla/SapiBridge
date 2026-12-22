@@ -1,19 +1,35 @@
 # SapiBridge
 
-**[Download the Windows x64 installer (v0.2.0, 64 MB)](https://github.com/Baspla/SapiBridge/releases/download/v0.2.0/SapiBridge-Setup-x64.msi)** · [Release notes and checksum](https://github.com/Baspla/SapiBridge/releases/tag/v0.2.0)
+**Give your Windows reader a local AI voice.** SapiBridge turns speakers from speech.cpp models into Windows SAPI5 voices. If your favorite PDF or ebook reader supports SAPI5, you can keep reading in the same app and choose a new voice from its usual menu.
 
-Choose a speech.cpp text-to-speech model and turn its speakers into Windows SAPI5 voices. Use them in a compatible PDF reader, ebook reader or other application with a read-aloud feature. SapiBridge includes its own runtime and both 32-bit and 64-bit voice adapters. Local speech uses Windows pipes and opens no network port.
+Download a model once, preview a few speakers with your own text, then add the one you like to Windows. Speech runs offline on your PC, so the text you read stays on the device. The installer includes the runtime and both 32-bit and 64-bit adapters. You don’t need a separate server or a subscription.
+
+**[Download SapiBridge 0.3.0 for Windows x64](https://github.com/Baspla/SapiBridge/releases/download/v0.3.0/SapiBridge-Setup-x64.msi)** · [Release notes and checksum](https://github.com/Baspla/SapiBridge/releases/tag/v0.3.0) · [Build from source](#build-from-source)
+
+Requires Windows 10 or 11 x64. Apps that only offer OneCore voices won’t list SapiBridge voices. The optional [external HTTP engine](#optional-external-http-backend) sends text to the endpoint you configure.
+
+## Before you install
+
+**Hardware requirements.** Local speech synthesis needs spare CPU capacity and enough free memory for the model, its working data, Windows and your other applications. The download size alone does not tell you how much RAM or GPU memory you need. Integrated graphics may share system RAM. If resources are tight, speech can start slowly, fall behind real time or fail, and other apps may become less responsive. At startup, Manager shows a warning below the toolbar on PCs with 8 GiB of RAM or less, less than 3 GiB available, or four or fewer logical processors. This is a rough guide. Check **PC Specs**, try a smaller model variant and use **Preview** with your usual apps open.
+
+**Warranty and liability.** SapiBridge is provided “as is,” without warranties of any kind. Use it at your own risk. To the fullest extent permitted by applicable law, the authors and contributors accept no liability for loss or damage arising from the use of, or inability to use, SapiBridge, including data loss, system disruption or incorrect speech output.
+
+**AI disclosure.** The project used GPT-6.3 Astra to assist with development and documentation. AI-assisted code and documentation can contain errors. The model you select in Manager generates the speech you hear and may mispronounce or omit words. Verify important information against the original text.
 
 ## Install and choose a model
 
-1. On Windows 10 or 11 x64, download and run **SapiBridge-Setup-x64.msi**. This development build is unsigned. Remove earlier manual script registrations before installing. Upgrading from 0.1 replaces the bundled voices and weights. Choose your voices again in Manager.
-2. Open **SapiBridge Manager** from Start. It asks for administrator rights because it manages files and Windows voices for all users.
+1. On Windows 10 or 11 x64, run the **SapiBridge-Setup-x64.msi** for this version. This development build is unsigned. Close readers and Manager first. To upgrade from the 0.2.0 MSI, run the new MSI directly. Uninstalling first deletes managed models and profiles. Remove earlier manual script registrations before installing. Upgrading from 0.1 replaces the bundled voices and weights. Choose your voices again in Manager.
+2. Leave **Open SapiBridge Manager** checked on the last page and click **Finish**, or open Manager from Start. Browse without elevation. Windows asks for administrator permission to download or delete a shared model and to add or remove a voice. Declining a prompt cancels the operation.
 3. Choose a synthesis model and a file variant. Check the languages and size in MiB. Different variants of a model use different amounts of disk space and memory.
-4. Click **Download**. The first download needs internet access to Hugging Face. The bundled speech.cpp runtime checks the file against its catalog. If interrupted, select the same variant and retry. The MSI includes no model weights.
-5. Choose a speaker and language, give the voice a recognizable name and click **Add to Windows**. Leave the optional parameters at `{}` to use the model defaults. Use **Show options** for model-specific settings. Additional voices can share the same model file.
+4. Click **Download**. The first download needs internet access to Hugging Face. The bundled speech.cpp runtime checks the file against its catalog. If interrupted, select the same variant and choose **Resume**. The saved byte count, remaining size and average speed come from the partial file. The MSI includes no model weights.
+5. Choose a speaker and language, keep the suggested `SapiBridge - model - speaker (language)` name or type your own and click **Add to Windows**. New Qwen3 TTS voices start with **Natural** (temperature 0.6). Choose **Model defaults** to use the original model settings. Existing voices are unchanged. Where supported, **More consistent** and **More expressive** scale the default temperature to 80% and 110% respectively. Pick a **Model option** to adjust its value. Use a decimal point for fractions. **Reset** clears all overrides. Selecting a different model or file resets the settings. Type a short phrase in **Preview text** or leave it blank for a localized example. Choose **Preview** to hear the current settings without registration. **Stop** cancels generation or playback. Preview uses the local model in a temporary process and may take time on a CPU. Additional voices can share the same model file.
 6. Reopen any reader that was already running. Choose the new name in its SAPI5 voice settings and start reading aloud. Manager can be closed.
 
-Speech runs offline after download. The first request loads the selected model in a shared helper process. Requests in a login session queue, and switching models replaces the loaded worker to limit memory use. The worker exits after five idle minutes. Synchronous SAPI calls still wait for speech. No permanent service is required.
+Speech runs offline after download. Managed speech allows up to ten minutes per request by default on slow hardware. Explicit timeout settings take precedence. The first request loads the selected model in a shared helper process. Requests in a login session queue, and switching models replaces the loaded worker to limit memory use. The worker exits after five idle minutes. Synchronous SAPI calls still wait for speech. No permanent service is required.
+
+**PC Specs** reports CPU, graphics devices and memory. Integrated graphics can share system memory. Language recommendations and default variants come from the catalog. **Source** opens the model repository. **Windows Settings** opens the classic Control Panel’s Text to Speech properties. Classic SAPI5 applications can have their own voice lists.
+
+**Check for updates** requests the latest stable SapiBridge release from GitHub on demand. The check is anonymous. If the repository is private, open the offered release page and sign in to check manually. No update is installed automatically. The bundled speech.cpp runtime stays pinned.
 
 The model list comes from the bundled speech.cpp release. Availability of a model in the catalog does not guarantee hardware compatibility. Some models need extra reference voices or other inputs that Manager cannot yet supply. Check the model's license before use.
 
@@ -25,7 +41,7 @@ To uninstall, close Manager and applications using the voices and open **Setting
 
 ### SapiBridge Cleanup (optional)
 
-Run **SapiBridge Cleanup.exe** separately to inspect classic SAPI5 registrations. A scan reads registry metadata without loading third-party engines. It identifies missing COM registrations. It cannot prove audio quality or detect every broken installation. Windows voices, SapiBridge entries and uncertain cases are protected. Prefer the original vendor's uninstaller when available.
+Select **Open Cleanup** next to **Windows voices** in Manager to inspect classic SAPI5 registrations. A scan reads registry metadata without loading third-party engines. It identifies missing COM registrations. It cannot prove audio quality or detect every broken installation. Windows voices, SapiBridge entries and uncertain cases are protected. Prefer the original vendor's uninstaller when available.
 
 To remove an abandoned entry, restart the utility as administrator for HKLM, select one flagged token, check its name and registry view, then choose **Back up and remove selected voice** and confirm. This removes only that token and its attributes. It leaves files and shared COM classes alone. For shared HKCU tokens the tool checks both class views. Administrator credentials for a different account change which user's HKCU and backups you see.
 
@@ -150,7 +166,7 @@ Run `./scripts/test.ps1 x64 Debug` after building that configuration, using a cl
 
 The Windows workflow passes `-HostedRunner` on disposable GitHub-hosted runners. Elevated SAPI calls there returned access denied (`0x80070005`) with per-user registration. The workflow temporarily registers the test engine and tokens under HKLM and removes them in the cleanup step. Keep the default per-user scope for local tests.
 
-The optional elevated `tests/machine.ps1` checks x64 enumeration using a Debug build and temporarily writes HKLM. Run it only on a clean test machine with administrator approval.
+The optional elevated `tests/machine.ps1` checks x64 enumeration using a Debug build and temporarily writes HKLM. Run it only on a clean test machine with administrator approval. To exercise a real MSI upgrade, pass `-PreviousMsi <path-to-0.2.0-msi>` to `tests/installer.ps1` along with the model fixture. It checks profile and model preservation, exercises synthesis and removes the test installation.
 
 - When the voice is missing, check scope, process bitness and the registered file paths. A 32-bit process needs the x86 DLL.
 - For silence, inspect the server log and enable debug logging under a native debugger. Confirm the endpoint returns binary PCM or a finite RIFF PCM WAV. JSON errors, unsupported media and mismatched WAV formats fail synthesis. Raw audio carries no sample-rate metadata.
